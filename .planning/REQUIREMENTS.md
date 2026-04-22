@@ -5,15 +5,14 @@
 
 ## v1 Requirements
 
-Scope for current milestone: **Phases 1–2** (Reading Engine + LLM-Wiki Annotation). Phases 3–5 explicitly deferred.
+Scope for current milestone: **Phases 1–3** (Reading Engine + LLM-Wiki Annotation + Hosted Demo with proxy). Deferred: chat panel, era knowledge, clue board, relationship graph, timeline, mobile, multi-book library, VN export.
 
-**Deployment model (locked):** Static SPA with BYO-key. The app is a client-only web app — all state lives in IndexedDB, all LLM calls go directly from the user's browser to their chosen provider (OpenAI / Anthropic). **No backend, no proxy, no auth system, no server-side state of any kind.** Two equivalent ways to run the same build:
-1. **Hosted demo** — pushed to Vercel / Netlify / GitHub Pages as static files. User visits the URL, pastes their API key into settings, starts reading. The creator hosts a canonical demo instance with one pre-ingested book.
-2. **Local run** — `git clone && npm install && npm run dev` (or a static build served locally). Same code, same behavior, same BYO-key path.
+**Deployment model (locked):** Two modes, one codebase.
 
-LLM calls use the provider's "direct browser access" mode (`dangerouslyAllowBrowser: true` for OpenAI; `anthropic-dangerous-direct-browser-access: true` header for Anthropic). Users are clearly warned that their key is held in their own browser's IndexedDB and sent directly to the provider — never to any server operated by the project. This is the standard BYO-key pattern for LLM client-apps in 2026.
+1. **Hosted demo** (primary user funnel) — same Vite build deployed to Vercel / Netlify / Cloudflare Pages as a static site, with a tiny edge function (`/api/query`) that proxies Ask-AI requests through the creator's rate-limited, spend-capped API key. Per-IP / per-day query throttle enforced at the edge. No auth, no accounts, no PII. The hosted build ships with one or more pre-compiled book wikis baked in; users can read + use AI with zero setup, but cannot ingest their own books.
+2. **Self-hosted / local** (power-user path) — `git clone && npm install && npm run dev`. Users configure their own OpenAI or Anthropic API key in settings (stored in IndexedDB). Queries go directly from browser to provider using the provider's direct-browser-access flags (`dangerouslyAllowBrowser: true` for OpenAI; `anthropic-dangerous-direct-browser-access: true` header for Anthropic). Self-hosted users additionally get the ingest pipeline — they can compile wikis for their own EPUBs.
 
-The creator uses a Codex subscription locally for pre-baking reference wikis that ship with the repo; the app itself is provider-agnostic — any OpenAI or Anthropic key works end-to-end.
+A single runtime flag (`VITE_MODE=hosted|local`, or a build-time env var) selects between calling `/api/query` and calling the provider directly. Same UI, same code paths, same wiki projection and spoiler-safety logic. The creator uses a local Codex subscription to pre-bake reference wikis that ship with the repo; the app itself is provider-agnostic.
 
 **Primary audience (locked):** Chinese-speaking mystery fans reading Chinese translations. UI in Chinese. Focus is **mystery-reading AI companion**, not English-learning. No vocabulary/culture helpers in MVP.
 
@@ -81,7 +80,17 @@ Deferred to future milestones.
 - **VN-01**: Ren'Py script generator from wiki
 - **VN-02**: AI scene / character sprite generation pipeline
 
-### In-App Ingest (deferred)
+### Hosted Demo (conditional Phase 3 — only after Phase 2 proves value)
+- **HOST-01**: Edge function (`/api/query`) that accepts projected wiki context + question + reading position, proxies to provider using the creator's key, streams response back
+- **HOST-02**: Per-IP + per-day rate limit at the edge (e.g. 10 queries/day/IP), plus a hard monthly spend cap on the provider dashboard
+- **HOST-03**: `VITE_MODE=hosted|local` runtime flag switching between `/api/query` and direct-to-provider calls; one Vite build serves both
+- **HOST-04**: Hosted build disables ingest UI + BYO-key settings; settings surface shows "Unlimited usage? Self-host — see GitHub" upsell
+- **HOST-05**: CSP + SRI hardening for the static bundle (connect-src locked to same-origin + provider hostnames; no inline scripts; no external CDN deps)
+- **HOST-06**: Public demo URL (e.g. `mystery-reader.app`) deploys the hosted build with at least the Phase-2 reference wiki baked in
+
+**Gating**: Phase 3 does not start until Phase 2's EVAL-01 (spoiler-probe ≥95%) passes and the Whose Body? reference wiki is judged subjectively "worth reading with" by the creator. If Phase 2 doesn't prove the core value loop, Phase 3 is skipped entirely — we're not hosting a product that doesn't work.
+
+### In-App Ingest (deferred to v1.1)
 - **INGEST-APP-01**: Trigger the ingest pipeline from inside the reader (user uploads EPUB, clicks "Generate wiki", watches progress). MVP keeps ingest CLI-only to reduce surface area; in-app ingest is a v1.1 quality-of-life upgrade.
 
 ## Out of Scope
@@ -90,7 +99,8 @@ Explicit exclusions, with reasons.
 
 | Feature | Reason |
 |---------|--------|
-| Backend / server state | Local-first by design. No account system, no cloud sync, no hosted proxy. BYO-key is the deployment model. |
+| User accounts / auth | No accounts. Hosted demo rate-limits by IP; self-host has no limits. |
+| User data on server | Hosted backend holds only rate-limit counters + creator's provider key. No query logs, no user-generated content, no PII. |
 | English-learning features (inline translation, vocab helper, idiom explanation) | Primary audience is Chinese readers reading Chinese translations. Focus is mystery-reading AI, not English tutoring. |
 | Translations bundled in the repo | Translation copyright is independent; users upload their own. |
 | Non-mystery genres | Wiki schema is genre-specialized. Supporting other genres dilutes positioning. |
@@ -100,8 +110,7 @@ Explicit exclusions, with reasons.
 | Built-in multi-book library at launch | MVP ships one pre-ingested demo book. More books via community PRs or user-run ingest. |
 | Ren'Py / VN export in this milestone | Deferred to Phase 5 in a future milestone. Wiki architecture preserves the option. |
 | Real-time collaborative reading / shared annotations | Scope creep. Out of product thesis. |
-| Backend / key proxy / rate limiting | BYO-key direct-to-provider only. If we ever add a proxy it's a future-milestone decision, not MVP. |
-| Paid / hosted service | Open-source client-only app. No SaaS plans, no auth, no billing. A hosted demo is a static site with no server state. |
+| Paid / hosted service | Open-source project. Hosted demo is a free rate-limited sampler, not a SaaS. No billing, no tiers, no accounts. |
 | Voice / TTS | Not in product thesis. Readest competitors do it poorly anyway. |
 | PDF rendering | EPUB-only for MVP. PDF is a different engine problem. |
 

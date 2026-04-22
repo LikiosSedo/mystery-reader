@@ -2,7 +2,14 @@
 
 ## What This Is
 
-An open-source, AI-enhanced web e-book reader purpose-built for mystery and detective fiction. It pairs an Apple Books–grade reading experience (warm parchment typography, clean chrome) with an AI annotation engine that auto-tracks characters, locations, clues, items, and scenes — all while staying strictly spoiler-safe. **Deployment is a static SPA with BYO-key**: the same build runs locally via `npm run dev` or hosted as a zero-backend demo on Vercel / Netlify / GitHub Pages; users paste their own OpenAI / Anthropic key, LLM calls go directly from their browser to the provider. First launch content is one pre-ingested public-domain demo book (candidate: *Whose Body?* by Dorothy L. Sayers).
+An open-source, AI-enhanced web e-book reader purpose-built for mystery and detective fiction. It pairs an Apple Books–grade reading experience (warm parchment typography, clean chrome) with an AI annotation engine that auto-tracks characters, locations, clues, items, and scenes — all while staying strictly spoiler-safe.
+
+**Two deployment modes, one codebase:**
+
+1. **Hosted demo** (primary user funnel): a public website at e.g. `mystery-reader.app` ships with one or more pre-compiled book wikis baked in. Visitors can read + use the AI companion without configuring anything, because a lightweight edge-function backend proxies LLM calls using the project's own rate-limited API key. Abuse is bounded by per-IP / per-day query caps and a hard monthly spend cap on the provider dashboard. No auth, no accounts, no PII.
+2. **Self-hosted / local** (power-user path): clone the repo, `npm install && npm run dev`, paste your own OpenAI / Anthropic key, and you get unlimited Ask-AI against bundled wikis AND the ability to run the ingest pipeline to compile wikis for your own books. No rate limits, no proxy — BYO-key direct to the provider.
+
+The two modes are the same Vite build with a single runtime flag determining whether Ask-AI hits `/api/query` (hosted) or the provider directly (local). First launch content is one pre-ingested public-domain demo book (candidate: *Whose Body?* by Dorothy L. Sayers).
 
 ## Core Value
 
@@ -59,7 +66,7 @@ Scope for current milestone: **Phases 1–2 only** (Reading Engine + LLM-Wiki An
 - **Prior art**: Apple Books and Yomu set the typography and warmth bar. Readever is the closest feature comparable but lacks genre specialization and ships an AGPL chrome we cannot reuse. Kindle X-Ray is the baseline to beat for AI-assisted reading.
 - **Architectural pivot from v1.0 doc**: The original plan called for segment-by-segment live Claude API analysis during reading. Replaced with the Karpathy LLM Wiki pattern (April 2026) — LLM-maintained markdown wiki with `index.md` navigation, three operations (ingest / query / lint), progressive-disclosure sections for spoiler safety.
 - **Engine choice**: foliate-js (MIT, ES modules, no build step) is the rendering engine. Verified locally working with the sample book at `~/projects/_scratch/foliate-js/`. Chosen over Readest (AGPL — license-contagious) and epub.js (iframe architecture complicates custom overlay UI).
-- **AI compute**: Static-SPA + BYO-key architecture — ingest and query both run in-browser against a user-supplied OpenAI or Anthropic API key (direct browser access flags; no proxy, no server state). The creator (likioclaw) uses a local Codex subscription to pre-bake reference wikis that ship in the repo; the app itself is provider-agnostic. Same build deploys as a hosted demo (Vercel / Netlify / GitHub Pages) and runs locally via `npm run dev`.
+- **AI compute — dual path**: (a) Hosted demo proxies Ask-AI through an edge function (Vercel / Cloudflare Worker) that holds the creator's rate-limited, spend-capped API key. Per-IP / per-day throttle plus a provider-dashboard hard monthly cap bound the blast radius. (b) Self-hosted path uses BYO-key direct from browser to provider (`dangerouslyAllowBrowser` / `anthropic-dangerous-direct-browser-access`), no proxy, no limits. The ingest pipeline is **local-only** — it's compute-heavy and only makes sense where the user controls the key; the creator uses a local Codex subscription to pre-bake reference wikis that ship in the repo.
 - **Primary audience**: Chinese-speaking mystery fans reading Chinese translations. UI in Chinese. Product focus is **mystery-reading AI companion**; English-learning / vocab / culture helpers are explicitly out of scope.
 - **Dev setup so far**: Project dir `/Users/likioclaw/projects/mystery-reader/` with git init, product doc copied in `docs/`, foliate-js demo cloned and verified playable with Whose Body? EPUB.
 
@@ -67,7 +74,7 @@ Scope for current milestone: **Phases 1–2 only** (Reading Engine + LLM-Wiki An
 
 - **License**: MIT for all first-party code. Hard requirement per product doc — rules out any AGPL/GPL dependency as a framework (e.g., Readest). Libraries must be MIT or permissive-equivalent.
 - **Platform**: Web application, desktop-first. Vite + React + TypeScript + Tailwind. Deploy to Vercel/Netlify free tier. No native app in current scope.
-- **Storage**: Browser-local only (IndexedDB via Dexie). No server state for user content. No account system.
+- **Storage**: Browser-local only (IndexedDB via Dexie). No server state for user content. No account system. The hosted-demo backend holds only a provider API key and rate-limit counters — no user data, no chat logs, no PII.
 - **Content sourcing**: Bundled books must be confirmed public domain in both CN and US. Primary source: Project Gutenberg. Translations never bundled (independent copyright).
 - **Spoiler safety**: AI must not leak plot content beyond the reader's current chapter position — verified by a standing eval set, not just prompt intent.
 - **Genre**: Mystery/detective fiction only. Wiki schema is genre-specialized; generalizing is explicitly out of scope.
@@ -79,7 +86,8 @@ Scope for current milestone: **Phases 1–2 only** (Reading Engine + LLM-Wiki An
 |----------|-----------|---------|
 | Reading engine: foliate-js (MIT) | MIT aligns with product license; engine-not-chassis architecture lets us fully control the UI; first-class AI extension points (Overlayer, CFI, selection events). Readest is AGPL (contagious); epub.js iframe architecture is hostile to custom overlay UI. | — Pending |
 | Annotation architecture: Karpathy LLM Wiki pattern | Richer annotations (AI sees whole novel during ingest); offline cost model (Codex subscription) beats per-user live API cost; wiki is a transparent, inspectable, community-contributable artifact; progressive-disclosure sections are a natural spoiler guardrail. Replaces the v1.0 doc's live per-segment analysis. | — Pending |
-| Scope reduction: Phases 1–2 only | Original Phase 3–5 (AI chat panel, era knowledge, clue board, relationship graph, timeline view, multi-book library, mobile, VN export) deferred. MVP proves the core "spoiler-safe AI companion" value loop with the minimum surface area. | — Pending |
+| Scope: Phases 1–3 (reader / wiki+BYO-key AI / hosted demo with proxy) | MVP = usable hosted demo + self-host path for power users. Deferred: chat panel, era knowledge, clue board, relationship graph, timeline, multi-book library, mobile, VN export. | — Pending |
+| Deployment: hosted proxy for demo, BYO-key for self-host, one codebase | Public demo needs zero-config trial → creator-key proxy with rate limits. Self-host keeps unlimited usage + ingest for power users. Same Vite build; runtime flag selects `/api/query` vs direct-to-provider. | — Pending |
 | Launch book: *Whose Body?* (Sayers, 1923) | Public domain in CN + US, ~60k words / 11 chapters (ideal for wiki), ~8 characters / ~10 scenes / ~20 clues (rich but tractable), strong dialogue, fair-play clues. | — Pending |
 | Spoiler eval set as Phase 2 gate | Spoiler-safety cannot rely on prompt intent alone. A standing eval set (≥20 probing questions with pass rate ≥95%) is a hard gate before Phase 2 ships. | — Pending |
 | Codex subscription for ingest, Claude API for query (tentative) | Ingest is compute-heavy, one-time per book; Codex sub makes it free. Query is user-facing, benefits from Claude's strength in structured reasoning + carefully-scoped context. Final choice can be locked in Phase 2 planning. | — Pending |
