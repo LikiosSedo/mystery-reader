@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+
+@import '@fontsource-variable/eb-garamond/index.css';
+@import '@fontsource/crimson-text/400.css';
+@import '@fontsource/crimson-text/400-italic.css';
+@import '@fontsource/crimson-text/600.css';
+@import '@fontsource/noto-serif-sc/400.css';
+@import '@fontsource/noto-serif-sc/500.css';
+@import '@fontsource/noto-serif-sc/700.css';
+
+@theme {
+  /* Parchment palette */
+  --color-parchment: #faf6ed;
+  --color-parchment-deep: #f4ecd8;
+  --color-ink: #3a3020;
+  --color-ink-soft: #5b4e3a;
+  --color-ink-faint: #8a7a5e;
+  --color-amber: #b8860b;
+  --color-amber-soft: #d4a93f;
+  --color-rule: rgba(90, 70, 40, 0.12);
+
+  /* Dark theme */
+  --color-night: #1a1714;
+  --color-night-deep: #0f0d0a;
+  --color-night-ink: #e8dfce;
+  --color-night-ink-soft: #b3a487;
+
+  /* Typography */
+  --font-serif-en: 'EB Garamond Variable', 'Crimson Text', Georgia, serif;
+  --font-serif-cn: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+  --font-serif: var(--font-serif-cn), var(--font-serif-en);
+  --font-ui: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Theme variants */
+[data-theme='sepia'] {
+  background: var(--color-parchment);
+  color: var(--color-ink);
+}
+[data-theme='light'] {
+  background: #ffffff;
+  color: #1a1a1a;
+}
+[data-theme='dark'] {
+  background: var(--color-night);
+  color: var(--color-night-ink);
+}
+
+/* Selection tint — warm amber for sepia/light, warmer gold for dark */
+::selection {
+  background: rgba(184, 134, 11, 0.28);
+  color: inherit;
+}
+[data-theme='dark'] ::selection {
+  background: rgba(212, 169, 63, 0.38);
+}
+
+/* UI defaults */
+.ui {
+  font-family: var(--font-ui);
+}

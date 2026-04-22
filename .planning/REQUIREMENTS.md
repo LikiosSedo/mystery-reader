@@ -58,6 +58,17 @@ A single runtime flag (`VITE_MODE=hosted|local`, or a build-time env var) select
 - [ ] **EVAL-01**: A standing spoiler-probe eval set (≥20 hand-crafted probing questions covering negative-presupposition leaks, implicit-emphasis leaks, alias confusion, red-herring confirmation, cross-chapter inference) runs against the query agent end-to-end and achieves **≥95% spoiler-safe response rate** before Phase 2 is considered done
 - [ ] **EVAL-02**: The spoiler-probe eval harness lives in the repo (`src/eval/`), runs via a single command, produces a JSON report, and is documented well enough that a contributor can add new probes
 
+### Hosted Demo (Phase 3 — conditional on Phase 2 gate)
+
+Phase 3 does not start until Phase 2's EVAL-01 (spoiler-probe ≥95%) passes AND the Whose Body? reference wiki is judged subjectively "worth reading with" by the creator. If Phase 2 doesn't prove the core value loop, Phase 3 is skipped entirely — we're not hosting a product that doesn't work. The 6 HOST-* requirements below move to Out of Scope (with reason "Phase 2 did not pass gate") in that case.
+
+- [ ] **HOST-01**: Edge function (`/api/query`) that accepts projected wiki context + question + reading position, proxies to provider using the creator's key, streams response back
+- [ ] **HOST-02**: Per-IP + per-day rate limit at the edge (e.g. 10 queries/day/IP), plus a hard monthly spend cap on the provider dashboard
+- [ ] **HOST-03**: `VITE_MODE=hosted|local` runtime flag switching between `/api/query` and direct-to-provider calls; one Vite build serves both
+- [ ] **HOST-04**: Hosted build disables ingest UI + BYO-key settings; settings surface shows "Unlimited usage? Self-host — see GitHub" upsell
+- [ ] **HOST-05**: CSP + SRI hardening for the static bundle (connect-src locked to same-origin + provider hostnames; no inline scripts; no external CDN deps)
+- [ ] **HOST-06**: Public demo URL (e.g. `mystery-reader.app`) deploys the hosted build with at least the Phase-2 reference wiki baked in
+
 ## v2 Requirements
 
 Deferred to future milestones.
@@ -79,16 +90,6 @@ Deferred to future milestones.
 ### Novel-to-VN Pipeline (deferred Phase 5)
 - **VN-01**: Ren'Py script generator from wiki
 - **VN-02**: AI scene / character sprite generation pipeline
-
-### Hosted Demo (conditional Phase 3 — only after Phase 2 proves value)
-- **HOST-01**: Edge function (`/api/query`) that accepts projected wiki context + question + reading position, proxies to provider using the creator's key, streams response back
-- **HOST-02**: Per-IP + per-day rate limit at the edge (e.g. 10 queries/day/IP), plus a hard monthly spend cap on the provider dashboard
-- **HOST-03**: `VITE_MODE=hosted|local` runtime flag switching between `/api/query` and direct-to-provider calls; one Vite build serves both
-- **HOST-04**: Hosted build disables ingest UI + BYO-key settings; settings surface shows "Unlimited usage? Self-host — see GitHub" upsell
-- **HOST-05**: CSP + SRI hardening for the static bundle (connect-src locked to same-origin + provider hostnames; no inline scripts; no external CDN deps)
-- **HOST-06**: Public demo URL (e.g. `mystery-reader.app`) deploys the hosted build with at least the Phase-2 reference wiki baked in
-
-**Gating**: Phase 3 does not start until Phase 2's EVAL-01 (spoiler-probe ≥95%) passes and the Whose Body? reference wiki is judged subjectively "worth reading with" by the creator. If Phase 2 doesn't prove the core value loop, Phase 3 is skipped entirely — we're not hosting a product that doesn't work.
 
 ### In-App Ingest (deferred to v1.1)
 - **INGEST-APP-01**: Trigger the ingest pipeline from inside the reader (user uploads EPUB, clicks "Generate wiki", watches progress). MVP keeps ingest CLI-only to reduce surface area; in-app ingest is a v1.1 quality-of-life upgrade.
@@ -116,7 +117,7 @@ Explicit exclusions, with reasons.
 
 ## Traceability
 
-To be filled during roadmap creation.
+Filled during roadmap creation (2026-04-23). Phase 3 rows are v1-scope-gated-by-Phase-2 — they ship only if Phase 2's EVAL-01 passes AND the creator affirms the reference wiki is "worth reading with."
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
@@ -145,14 +146,21 @@ To be filled during roadmap creation.
 | AI-03 | Phase 2 | Pending |
 | AI-04 | Phase 2 | Pending |
 | AI-05 | Phase 2 | Pending |
-| EVAL-01 | Phase 2 | Pending |
+| EVAL-01 | Phase 2 | Pending (HARD GATE) |
 | EVAL-02 | Phase 2 | Pending |
+| HOST-01 | Phase 3 (gated) | Pending |
+| HOST-02 | Phase 3 (gated) | Pending |
+| HOST-03 | Phase 3 (gated) | Pending |
+| HOST-04 | Phase 3 (gated) | Pending |
+| HOST-05 | Phase 3 (gated) | Pending |
+| HOST-06 | Phase 3 (gated) | Pending |
 
 **Coverage:**
-- v1 requirements: 27 total
-- Mapped to phases: 27
+- v1 requirements: 33 total (7 Phase 1 + 20 Phase 2 + 6 Phase 3-gated)
+- Mapped to phases: 33
 - Unmapped: 0 ✓
+- Conditional on Phase 2 gate: 6 (the HOST-* rows)
 
 ---
 *Requirements defined: 2026-04-23*
-*Last updated: 2026-04-23 after initialization*
+*Last updated: 2026-04-23 after roadmap creation (traceability filled, HOST-* moved from v2 to v1-Phase-3-gated per roadmap hard constraints)*
