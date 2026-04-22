@@ -2,7 +2,7 @@
 
 ## What This Is
 
-An open-source, AI-enhanced web e-book reader purpose-built for mystery and detective fiction. It pairs an Apple Books–grade reading experience (warm parchment typography, clean chrome) with an AI annotation engine that auto-tracks characters, locations, clues, items, and scenes — all while staying strictly spoiler-safe. First launch content is *Whose Body?* by Dorothy L. Sayers (public domain, pre-analyzed as a reference wiki).
+An open-source, AI-enhanced web e-book reader purpose-built for mystery and detective fiction. It pairs an Apple Books–grade reading experience (warm parchment typography, clean chrome) with an AI annotation engine that auto-tracks characters, locations, clues, items, and scenes — all while staying strictly spoiler-safe. **Deployment is a static SPA with BYO-key**: the same build runs locally via `npm run dev` or hosted as a zero-backend demo on Vercel / Netlify / GitHub Pages; users paste their own OpenAI / Anthropic key, LLM calls go directly from their browser to the provider. First launch content is one pre-ingested public-domain demo book (candidate: *Whose Body?* by Dorothy L. Sayers).
 
 ## Core Value
 
@@ -59,7 +59,8 @@ Scope for current milestone: **Phases 1–2 only** (Reading Engine + LLM-Wiki An
 - **Prior art**: Apple Books and Yomu set the typography and warmth bar. Readever is the closest feature comparable but lacks genre specialization and ships an AGPL chrome we cannot reuse. Kindle X-Ray is the baseline to beat for AI-assisted reading.
 - **Architectural pivot from v1.0 doc**: The original plan called for segment-by-segment live Claude API analysis during reading. Replaced with the Karpathy LLM Wiki pattern (April 2026) — LLM-maintained markdown wiki with `index.md` navigation, three operations (ingest / query / lint), progressive-disclosure sections for spoiler safety.
 - **Engine choice**: foliate-js (MIT, ES modules, no build step) is the rendering engine. Verified locally working with the sample book at `~/projects/_scratch/foliate-js/`. Chosen over Readest (AGPL — license-contagious) and epub.js (iframe architecture complicates custom overlay UI).
-- **AI compute**: User has Codex subscription for one-time offline wiki ingest (no per-user token cost during reading). Claude API tentatively for the user-facing query agent; choice to be finalized in Phase 2 planning.
+- **AI compute**: Static-SPA + BYO-key architecture — ingest and query both run in-browser against a user-supplied OpenAI or Anthropic API key (direct browser access flags; no proxy, no server state). The creator (likioclaw) uses a local Codex subscription to pre-bake reference wikis that ship in the repo; the app itself is provider-agnostic. Same build deploys as a hosted demo (Vercel / Netlify / GitHub Pages) and runs locally via `npm run dev`.
+- **Primary audience**: Chinese-speaking mystery fans reading Chinese translations. UI in Chinese. Product focus is **mystery-reading AI companion**; English-learning / vocab / culture helpers are explicitly out of scope.
 - **Dev setup so far**: Project dir `/Users/likioclaw/projects/mystery-reader/` with git init, product doc copied in `docs/`, foliate-js demo cloned and verified playable with Whose Body? EPUB.
 
 ## Constraints

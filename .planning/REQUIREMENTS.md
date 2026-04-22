@@ -7,7 +7,13 @@
 
 Scope for current milestone: **Phases 1–2** (Reading Engine + LLM-Wiki Annotation). Phases 3–5 explicitly deferred.
 
-**Deployment model (locked):** Pure local-first web app. User runs the app locally (dev server or packaged build). LLM calls are BYO-key — users paste their own OpenAI / Anthropic API key into in-app settings, stored in IndexedDB. Ingest and query both go through the same BYO-key path. **No backend, no proxy, no auth system.** The creator (likioclaw) uses a Codex subscription locally for pre-baked reference wikis, but the app doesn't depend on Codex — any OpenAI or Anthropic key works.
+**Deployment model (locked):** Static SPA with BYO-key. The app is a client-only web app — all state lives in IndexedDB, all LLM calls go directly from the user's browser to their chosen provider (OpenAI / Anthropic). **No backend, no proxy, no auth system, no server-side state of any kind.** Two equivalent ways to run the same build:
+1. **Hosted demo** — pushed to Vercel / Netlify / GitHub Pages as static files. User visits the URL, pastes their API key into settings, starts reading. The creator hosts a canonical demo instance with one pre-ingested book.
+2. **Local run** — `git clone && npm install && npm run dev` (or a static build served locally). Same code, same behavior, same BYO-key path.
+
+LLM calls use the provider's "direct browser access" mode (`dangerouslyAllowBrowser: true` for OpenAI; `anthropic-dangerous-direct-browser-access: true` header for Anthropic). Users are clearly warned that their key is held in their own browser's IndexedDB and sent directly to the provider — never to any server operated by the project. This is the standard BYO-key pattern for LLM client-apps in 2026.
+
+The creator uses a Codex subscription locally for pre-baking reference wikis that ship with the repo; the app itself is provider-agnostic — any OpenAI or Anthropic key works end-to-end.
 
 **Primary audience (locked):** Chinese-speaking mystery fans reading Chinese translations. UI in Chinese. Focus is **mystery-reading AI companion**, not English-learning. No vocabulary/culture helpers in MVP.
 
@@ -94,7 +100,8 @@ Explicit exclusions, with reasons.
 | Built-in multi-book library at launch | MVP ships one pre-ingested demo book. More books via community PRs or user-run ingest. |
 | Ren'Py / VN export in this milestone | Deferred to Phase 5 in a future milestone. Wiki architecture preserves the option. |
 | Real-time collaborative reading / shared annotations | Scope creep. Out of product thesis. |
-| Paid / hosted service | Open-source local-first app. No SaaS plans. |
+| Backend / key proxy / rate limiting | BYO-key direct-to-provider only. If we ever add a proxy it's a future-milestone decision, not MVP. |
+| Paid / hosted service | Open-source client-only app. No SaaS plans, no auth, no billing. A hosted demo is a static site with no server state. |
 | Voice / TTS | Not in product thesis. Readest competitors do it poorly anyway. |
 | PDF rendering | EPUB-only for MVP. PDF is a different engine problem. |
 
