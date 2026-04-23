@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useReader } from '../state/reader'
+import { useReader, useT } from '../state/reader'
 
 interface Props {
   onAsk: (sel: { text: string; cfi: string }) => void
@@ -12,8 +12,7 @@ interface Props {
  */
 export function SelectionButton({ onAsk }: Props) {
   const selection = useReader((s) => s.selection)
-  // Anchor to viewport center-top for Phase 1; a future revision can anchor
-  // to the selection bounding rect once we resolve iframe → page coords.
+  const t = useT()
   const [visible, setVisible] = useState(false)
   useEffect(() => {
     setVisible(Boolean(selection?.text))
@@ -27,7 +26,7 @@ export function SelectionButton({ onAsk }: Props) {
         onClick={() => onAsk(selection)}
         className="pointer-events-auto rounded-full border border-[var(--color-rule)] bg-[var(--color-parchment-deep)] px-4 py-2 text-sm shadow-md transition hover:bg-[var(--color-amber)]/20"
       >
-        问 AI · “{selection.text.slice(0, 24)}{selection.text.length > 24 ? '…' : ''}”
+        {t.selection.askAi} · "{selection.text.slice(0, 24)}{selection.text.length > 24 ? '…' : ''}"
       </button>
     </div>
   )

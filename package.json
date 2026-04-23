@@ -17,6 +17,7 @@
     "@fontsource/noto-serif-sc": "^5.2.9",
     "dexie": "^4.4.2",
     "dexie-react-hooks": "^4.4.0",
+    "fflate": "^0.8.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "zustand": "^5.0.12"

@@ -1,5 +1,5 @@
 import type { TocItem } from '../engine/foliate'
-import { useReader } from '../state/reader'
+import { useReader, useT } from '../state/reader'
 
 interface Props {
   toc: TocItem[]
@@ -8,16 +8,18 @@ interface Props {
 
 export function TocDrawer({ toc, onNavigate }: Props) {
   const open = useReader((s) => s.tocOpen)
+  const t = useT()
   const close = () => useReader.getState().toggleToc()
   if (!open) return null
   return (
     <div className="ui absolute inset-0 z-20 flex">
       <aside className="flex w-80 max-w-[80vw] flex-col border-r border-[var(--color-rule)] bg-[var(--color-parchment-deep)] shadow-xl">
         <div className="flex items-center justify-between border-b border-[var(--color-rule)] px-4 py-3">
-          <h2 className="text-sm tracking-wide opacity-70">目录</h2>
+          <h2 className="text-sm tracking-wide opacity-70">{t.toc.heading}</h2>
           <button
             onClick={close}
             className="rounded px-2 py-1 text-sm hover:bg-black/5"
+            aria-label={t.toc.close}
           >
             ×
           </button>

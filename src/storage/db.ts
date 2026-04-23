@@ -43,6 +43,8 @@ export interface BookmarkRow {
 
 export type ThemeMode = 'sepia' | 'light' | 'dark'
 
+export type UILang = 'zh' | 'en'
+
 export interface SettingsRow {
   key: 'ui'
   theme: ThemeMode
@@ -51,6 +53,7 @@ export interface SettingsRow {
   margin: number // rem
   justify: boolean
   hyphenate: boolean
+  lang: UILang
 }
 
 export const DEFAULT_SETTINGS: SettingsRow = {
@@ -61,6 +64,7 @@ export const DEFAULT_SETTINGS: SettingsRow = {
   margin: 2,
   justify: true,
   hyphenate: true,
+  lang: 'zh',
 }
 
 class MysteryReaderDB extends Dexie {
