@@ -1,6 +1,6 @@
 # State: Mystery Reader
 
-**Last updated:** 2026-04-23 (after roadmap creation)
+**Last updated:** 2026-05-15 (after Phase 1 reader scaffold + build fix)
 
 ## Project Reference
 
@@ -8,18 +8,18 @@
 
 **Core value (North Star):** A reader who can ask "who's this again?" or "does this detail matter?" at any moment and get a useful, spoiler-safe answer grounded in the full plot — without the AI ever leaking what hasn't happened yet.
 
-**Current focus:** Roadmap defined. Phases 1–3 scoped; Phase 3 is conditional on Phase 2 gate. Next action is plan generation for Phase 1.
+**Current focus:** Phase 1 Reading Engine is partially implemented. The reader shell, foliate adapter, bundled *Whose Body?* bootstrap, EPUB import, typography settings, basic persistence, and selection stub exist. Next action is to finish Phase 1 hardening and governance before Phase 2.
 
 ## Current Position
 
-- **Phase:** Pre-Phase-1 (roadmap complete, no plans yet)
-- **Plan:** None
-- **Status:** Awaiting `/gsd-plan-phase 1`
-- **Progress:** Roadmap 100% · Phase 1 0/? plans · Phase 2 0/? plans · Phase 3 0/? plans (gated)
+- **Phase:** Phase 1 — Reading Engine (in progress)
+- **Plan:** Ad hoc implementation commits exist; formal GSD plan files have not been generated.
+- **Status:** Core reader scaffold exists; Phase 1 is not complete.
+- **Progress:** Roadmap 100% · Phase 1 partial · Phase 2 0/? plans · Phase 3 0/? plans (gated)
 
 ```
 [##########]  Roadmap defined
-[          ]  Phase 1 (Reading Engine)
+[#####     ]  Phase 1 (Reading Engine)
 [          ]  Phase 2 (Local AI-Wiki MVP — PROOF PHASE)
 [          ]  Phase 3 (Hosted Demo — conditional on Phase 2 gate)
 ```
@@ -67,11 +67,12 @@ Known targets to watch in Phase 2:
 
 ### Blockers
 
-None.
+None known after the Vite production build fix.
 
 ### Todos (high-level, non-plan)
 
-- Run `/gsd-plan-phase 1` to decompose Phase 1 into executable plans.
+- Finish Phase 1 missing pieces: bookmark UI, keyboard shortcuts, license/provenance files, import-boundary enforcement, license scan CI, and CFI stability tests.
+- Generate formal Phase 1 plan artifacts if continuing under GSD workflow.
 
 ## Session Continuity
 
